@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile{% endblock %}
+{% block header_class %}site-header--light{% endblock %}
+
+{% block content %}
+<div class="page-banner" style="padding:9rem 0 4rem;">
+  <div class="container">
+    <span class="eyebrow">Account</span>
+    <h1>My Profile</h1>
+  </div>
+</div>
+
+<section class="section--sm" style="background:var(--ivory);padding-top:3rem;padding-bottom:5rem;">
+  <div class="container" style="max-width:900px;">
+    <div style="display:grid;grid-template-columns:240px 1fr;gap:3rem;align-items:start;">
+
+      <!-- SIDEBAR NAV -->
+      <div data-reveal>
+        <div style="background:var(--white);box-shadow:var(--shadow-sm);overflow:hidden;">
+          <!-- Avatar -->
+          <div style="background:var(--charcoal);padding:2rem;text-align:center;">
+            <div style="
+              width:72px;height:72px;border-radius:50%;
+              background:var(--gold);
+              display:flex;align-items:center;justify-content:center;
+              margin:0 auto 1rem;
+              font-family:'Cormorant Garamond',serif;
+              font-size:1.8rem;
+              color:var(--charcoal);
+            ">{{ user.first_name|slice:':1'|upper }}{{ user.last_name|slice:':1'|upper }}</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--ivory);">
+              {{ user.get_full_name|default:user.username }}
+            </div>
+            <div style="font-size:.72rem;color:rgba(245,240,232,.45);margin-top:.25rem;">
+              Member since {{ user.date_joined|date:"Y" }}
+            </div>
+          </div>
+          <!-- Links -->
+          <div style="padding:.75rem 0;">
+            <a href="{% url 'profile' %}" style="display:flex;align-items:center;gap:.75rem;padding:.75rem 1.25rem;font-size:.82rem;color:var(--charcoal);border-left:2px solid var(--gold);background:rgba(201,168,76,.06);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:15px;height:15px;"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              Personal Info
+            </a>
+            <a href="{% url 'my_bookings' %}" style="display:flex;align-items:center;gap:.75rem;padding:.75rem 1.25rem;font-size:.82rem;color:var(--text-muted);transition:color .3s;"
+               onmouseover="this.style.color='var(--charcoal)'" onmouseout="this.style.color='var(--text-muted)'">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:15px;height:15px;"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              My Bookings
+            </a>
+            <a href="{% url 'dashboard' %}" style="display:flex;align-items:center;gap:.75rem;padding:.75rem 1.25rem;font-size:.82rem;color:var(--text-muted);transition:color .3s;"
+               onmouseover="this.style.color='var(--charcoal)'" onmouseout="this.style.color='var(--text-muted)'">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:15px;height:15px;"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              Dashboard
+            </a>
+            <a href="{% url 'logout' %}" style="display:flex;align-items:center;gap:.75rem;padding:.75rem 1.25rem;font-size:.82rem;color:var(--text-muted);transition:color .3s;"
+               onmouseover="this.style.color='#c0392b'" onmouseout="this.style.color='var(--text-muted)'">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:15px;height:15px;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+              Sign Out
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN FORM -->
+      <div>
+        <div class="booking-card" data-reveal>
+          <div class="booking-card__header">
+            <span class="eyebrow">Personal Information</span>
+            <h2 style="font-size:1.8rem;">Your Details</h2>
+          </div>
+
+          {% if messages %}
+            {% for msg in messages %}
+              <div class="alert alert--{% if msg.tags == 'error' %}error{% else %}success{% endif %}" data-dismissible>
+                {{ msg }}
+                <button data-dismiss style="float:right;background:none;border:none;cursor:pointer;font-size:1rem;">&times;</button>
+              </div>
+            {% endfor %}
+          {% endif %}
+
+          <form method="post" action="{% url 'profile' %}" novalidate>
+            {% csrf_token %}
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="first_name">First Name</label>
+                <input class="form-control" type="text" id="first_name" name="first_name"
+                       value="{{ user.first_name }}" placeholder="Priya">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="last_name">Last Name</label>
+                <input class="form-control" type="text" id="last_name" name="last_name"
+                       value="{{ user.last_name }}" placeholder="Sharma">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="email">Email Address</label>
+              <input class="form-control" type="email" id="email" name="email"
+                     value="{{ user.email }}" placeholder="priya@example.com">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="phone">Phone Number</label>
+              <input class="form-control" type="tel" id="phone" name="phone"
+                     value="{{ profile.phone|default:'' }}" placeholder="+91 98765 43210">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="dob">Date of Birth</label>
+              <input class="form-control" type="date" id="dob" name="dob"
+                     value="{{ profile.dob|date:'Y-m-d'|default:'' }}">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="nationality">Nationality</label>
+              <input class="form-control" type="text" id="nationality" name="nationality"
+                     value="{{ profile.nationality|default:'' }}" placeholder="Indian">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="preferences">Stay Preferences <span style="font-weight:300;text-transform:none;letter-spacing:0;">(optional)</span></label>
+              <textarea class="form-control" id="preferences" name="preferences" rows="3"
+                        placeholder="High floor, away from elevator, feather-free, vegetarian meals...">{{ profile.preferences|default:'' }}</textarea>
+              <div class="form-hint">We use these to personalise every stay.</div>
+            </div>
+
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;padding-top:.5rem;border-top:1px solid var(--ivory-warm);">
+              <button type="submit" class="btn btn--gold btn--lg">Save Changes</button>
+              <a href="{% url 'dashboard' %}" class="btn btn--outline-gold btn--lg">Cancel</a>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- CHANGE PASSWORD CARD -->
+        <div class="booking-card" style="margin-top:1.5rem;" data-reveal>
+          <div class="booking-card__header" style="margin-bottom:1.5rem;padding-bottom:1rem;">
+            <span class="eyebrow">Security</span>
+            <h3 style="font-size:1.4rem;font-weight:400;">Change Password</h3>
+          </div>
+          <form method="post" action="{% url 'password_change' %}" novalidate>
+            {% csrf_token %}
+            <div class="form-group">
+              <label class="form-label" for="old_password">Current Password</label>
+              <input class="form-control" type="password" id="old_password" name="old_password" autocomplete="current-password">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="new_password1">New Password</label>
+                <input class="form-control" type="password" id="new_password1" name="new_password1" autocomplete="new-password">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="new_password2">Confirm New Password</label>
+                <input class="form-control" type="password" id="new_password2" name="new_password2" autocomplete="new-password">
+              </div>
+            </div>
+            <button type="submit" class="btn btn--dark">Update Password</button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

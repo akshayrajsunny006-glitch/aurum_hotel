@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home{% endblock %}
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+
+<!-- ══ HERO ════════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero__bg hero__bg--img"
+       style="background-image:
+         linear-gradient(160deg, rgba(26,26,26,0.72) 0%, rgba(26,26,26,0.32) 55%, rgba(26,26,26,0.65) 100%),
+         url('{% static 'img/hero.jpg' %}');
+         background-size:cover; background-position:center;">
+  </div>
+  <div class="hero__grain"></div>
+
+  <div class="container">
+    <div class="hero__content">
+      <span class="eyebrow animate-fadeUp">Chennai &mdash; Since 2008</span>
+      <h1 class="animate-fadeUp delay-1">
+        Where Every Stay<br>Becomes a <em>Story</em>
+      </h1>
+      <p class="lead animate-fadeUp delay-2">
+        Aurum blends the warmth of South Indian hospitality with the quiet
+        confidence of a world-class luxury address.
+      </p>
+      <div class="hero__actions animate-fadeUp delay-3">
+        <a href="{% url 'rooms' %}" class="btn btn--gold btn--lg">Explore Rooms</a>
+        <a href="#booking-bar" class="btn btn--outline-ivory btn--lg">Book Now</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero__line"></div>
+</section>
+
+<!-- ══ BOOKING BAR ═════════════════════════════════════════ -->
+<div id="booking-bar">
+  <form class="booking-bar" action="{% url 'search_rooms' %}" method="get">
+    <div class="container" style="padding:0;">
+      <div class="booking-bar__inner">
+        <div class="booking-bar__field">
+          <label for="checkin">Check-in</label>
+          <input type="date" id="checkin" name="checkin" class="form-control" style="border:none;padding:0;">
+        </div>
+        <div class="booking-bar__field">
+          <label for="checkout">Check-out</label>
+          <input type="date" id="checkout" name="checkout" class="form-control" style="border:none;padding:0;">
+        </div>
+        <div class="booking-bar__field" style="border-right:none;">
+          <label for="guests">Guests</label>
+          <select id="guests" name="guests" style="border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:.95rem;outline:none;cursor:pointer;">
+            <option>1 Guest</option>
+            <option>2 Guests</option>
+            <option>3 Guests</option>
+            <option>4 Guests</option>
+          </select>
+        </div>
+        <button type="submit" class="booking-bar__submit">Check Availability</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- ══ INTRO ══════════════════════════════════════════════ -->
+<section class="section" style="background:var(--white);">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;">
+      <div data-reveal>
+        <span class="eyebrow">Our Philosophy</span>
+        <h2>A Space Designed<br>for the Discerning</h2>
+        <div class="divider divider--left"></div>
+        <p class="lead" style="margin-bottom:1.5rem;">
+          Aurum is not merely a hotel. It is a curated encounter
+          with beauty, service, and belonging&mdash;woven into the
+          fabric of every room, corridor, and garden.
+        </p>
+        <p style="color:var(--text-muted);font-size:.9rem;line-height:1.8;">
+          From the artisanal breakfast served in your suite to the
+          hand-pressed linens on your bed, every detail is an
+          act of intentional hospitality.
+        </p>
+        <a href="{% url 'about' %}" class="btn btn--dark mt-4">Our Story</a>
+      </div>
+      <div data-reveal>
+        <div style="position:relative;">
+          <img src="{% static 'img/lobby.jpg' %}" alt="Aurum lobby"
+               style="width:100%;aspect-ratio:4/5;object-fit:cover;display:block;">
+          <div style="position:absolute;bottom:-1.5rem;right:-1.5rem;background:var(--charcoal);padding:1.5rem 2rem;color:var(--ivory);">
+            <div style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;line-height:1;color:var(--gold);">15+</div>
+            <div style="font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;margin-top:.25rem;color:rgba(245,240,232,.6);">Years of Excellence</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ROOMS ══════════════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <div class="section-heading text-center" data-reveal>
+      <span class="eyebrow">Accommodations</span>
+      <h2>Rooms &amp; Suites</h2>
+      <div class="divider"></div>
+      <p class="lead" style="margin:0 auto;">
+        Each room is a carefully considered retreat, balancing
+        aesthetic precision with the ease of true comfort.
+      </p>
+    </div>
+
+    <div class="rooms-grid">
+      {% for room in featured_rooms %}
+        <div class="card" data-reveal>
+          <div class="card__img-wrap">
+            {% if room.image %}
+              <img class="card__img" src="{{ room.image.url }}" alt="{{ room.name }}">
+            {% else %}
+              {% if room.room_type == 'single' %}
+                <img class="card__img" src="{% static 'img/room-single.jpg' %}" alt="{{ room.name }}">
+              {% elif room.room_type == 'double' %}
+                <img class="card__img" src="{% static 'img/room-double.jpg' %}" alt="{{ room.name }}">
+              {% elif room.room_type == 'deluxe' %}
+                <img class="card__img" src="{% static 'img/room-deluxe.jpg' %}" alt="{{ room.name }}">
+              {% elif room.room_type == 'suite' %}
+                <img class="card__img" src="{% static 'img/room-suite.jpg' %}" alt="{{ room.name }}">
+              {% elif room.room_type == 'penthouse' %}
+                <img class="card__img" src="{% static 'img/room-penthouse.jpg' %}" alt="{{ room.name }}">
+              {% else %}
+                <img class="card__img" src="{% static 'img/room-placeholder.jpg' %}" alt="{{ room.name }}">
+              {% endif %}
+            {% endif %}
+          </div>
+          <div class="card__body">
+            <span class="card__badge">{{ room.room_type }}</span>
+            <h3 class="card__title">{{ room.name }}</h3>
+            <p class="card__text">{{ room.description|truncatewords:20 }}</p>
+            <div style="display:flex;align-items:baseline;justify-content:space-between;">
+              <div class="card__price">
+                &#x20B9;{{ room.price|floatformat:0 }}
+                <small>/ night</small>
+              </div>
+              <a href="{% url 'room_detail' room.pk %}" class="btn btn--outline-gold btn--sm">View Room</a>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <!-- Placeholder cards when no DB data yet -->
+        {% for label, price in placeholder_rooms %}
+          <div class="card" data-reveal>
+            <div class="card__img-wrap">
+              {% cycle 'img/room-deluxe.jpg' 'img/room-suite.jpg' 'img/room-penthouse.jpg' as placeholder_img %}
+              <img class="card__img" src="{% static placeholder_img %}" alt="{{ label }}">
+            </div>
+            <div class="card__body">
+              <span class="card__badge">Suite</span>
+              <h3 class="card__title">{{ label }}</h3>
+              <p class="card__text">Thoughtfully appointed with artisan finishes, double-aspect windows, and a deep soaking tub.</p>
+              <div style="display:flex;align-items:baseline;justify-content:space-between;">
+                <div class="card__price">&#x20B9;{{ price }}<small>/ night</small></div>
+                <a href="{% url 'rooms' %}" class="btn btn--outline-gold btn--sm">View Room</a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+
+    <div class="text-center mt-4" data-reveal>
+      <a href="{% url 'rooms' %}" class="btn btn--dark btn--lg">View All Accommodations</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FEATURES / AMENITIES ══════════════════════════════ -->
+<section class="section" style="background:var(--charcoal);color:var(--ivory);">
+  <div class="container">
+    <div class="section-heading text-center" data-reveal>
+      <span class="eyebrow" style="color:var(--gold);">Why Aurum</span>
+      <h2 style="color:var(--ivory);">Curated Privileges</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="grid-4">
+      {% for icon, title, desc in amenities %}
+        <div class="text-center" data-reveal>
+          <div class="amenity-icon" style="margin:0 auto;">
+            {{ icon|safe }}
+          </div>
+          <h4 style="color:var(--ivory);margin-bottom:.5rem;font-size:1.1rem;">{{ title }}</h4>
+          <p style="font-size:.85rem;color:rgba(245,240,232,.55);line-height:1.7;">{{ desc }}</p>
+        </div>
+      {% empty %}
+        {% for item in default_amenities %}
+          <div class="text-center" data-reveal>
+            <div class="amenity-icon" style="margin:0 auto;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            </div>
+            <h4 style="color:var(--ivory);margin-bottom:.5rem;font-size:1.1rem;">{{ item }}</h4>
+            <p style="font-size:.85rem;color:rgba(245,240,232,.55);line-height:1.7;">A signature Aurum experience, personalised to your preferences.</p>
+          </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ══ TESTIMONIALS ════════════════════════════════════════ -->
+<section class="section" style="background:var(--ivory-warm);">
+  <div class="container">
+    <div class="section-heading text-center" data-reveal>
+      <span class="eyebrow">Guest Voices</span>
+      <h2>Moments Remembered</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="grid-3">
+      <div class="testimonial" data-reveal>
+        <p class="testimonial__text">
+          "An evening at Aurum felt like the world slowed down. The staff
+          remembered our names, our preferences, and our anniversary."
+        </p>
+        <div class="testimonial__author">Priya &amp; Arjun, Mumbai</div>
+      </div>
+      <div class="testimonial" data-reveal>
+        <p class="testimonial__text">
+          "I have stayed in five-star hotels across Asia. Aurum stands
+          apart because of its sincerity. Every detail speaks of care."
+        </p>
+        <div class="testimonial__author">Rajesh K., Singapore</div>
+      </div>
+      <div class="testimonial" data-reveal>
+        <p class="testimonial__text">
+          "The room was extraordinary. The quiet, the light, the linens&mdash;
+          everything worked together to create something deeply peaceful."
+        </p>
+        <div class="testimonial__author">Meera S., Bengaluru</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CTA BANNER ════════════════════════════════════════ -->
+<section style="background:var(--charcoal-soft);padding:5rem 0;position:relative;overflow:hidden;">
+  <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,168,76,.08) 0%,transparent 60%);pointer-events:none;"></div>
+  <div class="container text-center" data-reveal>
+    <span class="eyebrow">Reservations Open</span>
+    <h2 style="color:var(--ivory);margin-bottom:1rem;">Begin Your Stay</h2>
+    <p style="color:rgba(245,240,232,.6);max-width:48ch;margin:0 auto 2.5rem;font-size:1rem;">
+      Reserve your room today and let us craft an experience
+      worthy of the occasion.
+    </p>
+    <a href="{% url 'rooms' %}" class="btn btn--gold btn--lg">Reserve a Room</a>
+  </div>
+</section>
+
+{% endblock %}

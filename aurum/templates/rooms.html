@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Rooms & Suites{% endblock %}
+{% block header_class %}site-header--light{% endblock %}
+
+{% block content %}
+
+<!-- PAGE BANNER -->
+<div class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Accommodations</span>
+    <h1>Rooms &amp; Suites</h1>
+    <div class="divider" style="margin-top:1.25rem;"></div>
+    <p style="color:rgba(245,240,232,.6);font-size:.95rem;margin-top:.75rem;">
+      Each space is a world of its own&mdash;curated, quiet, and entirely yours.
+    </p>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div style="background:var(--white);border-bottom:1px solid var(--ivory-warm);position:sticky;top:65px;z-index:50;">
+  <div class="container">
+    <form method="get" action="{% url 'rooms' %}" style="display:flex;align-items:center;gap:1.5rem;padding:1rem 0;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:.5rem;">
+        <label style="font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);white-space:nowrap;">Room Type</label>
+        <select name="type" class="form-control" style="padding:.5rem .85rem;font-size:.85rem;width:auto;">
+          <option value="">All Types</option>
+          <option value="single" {% if request.GET.type == 'single' %}selected{% endif %}>Single</option>
+          <option value="double" {% if request.GET.type == 'double' %}selected{% endif %}>Double</option>
+          <option value="suite"  {% if request.GET.type == 'suite'  %}selected{% endif %}>Suite</option>
+          <option value="deluxe" {% if request.GET.type == 'deluxe' %}selected{% endif %}>Deluxe</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:.5rem;">
+        <label style="font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);">Check-in</label>
+        <input type="date" name="checkin" id="checkin" class="form-control" style="padding:.5rem .85rem;font-size:.85rem;width:auto;" value="{{ request.GET.checkin }}">
+      </div>
+      <div style="display:flex;align-items:center;gap:.5rem;">
+        <label style="font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);">Check-out</label>
+        <input type="date" name="checkout" id="checkout" class="form-control" style="padding:.5rem .85rem;font-size:.85rem;width:auto;" value="{{ request.GET.checkout }}">
+      </div>
+      <button type="submit" class="btn btn--dark btn--sm">Search</button>
+      {% if request.GET %}
+        <a href="{% url 'rooms' %}" class="btn btn--outline-gold btn--sm">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<!-- ROOMS GRID -->
+<section class="section">
+  <div class="container">
+    <div class="rooms-grid">
+      {% for room in rooms %}
+        <div class="card" data-reveal>
+          <div class="card__img-wrap">
+            {% if room.image %}
+              <img class="card__img" src="{{ room.image.url }}" alt="{{ room.name }}">
+            {% else %}
+              {% if room.room_type == 'single' %}
+                <img class="card__img" src="{% static 'img/room-single.jpg' %}" alt="{{ room.name }}">
+              {% elif room.room_type == 'double' %}
+                <img class="card__img" src="{% static 'img/room-double.jpg' %}" alt="{{ room.name }}">
+              {% elif room.room_type == 'deluxe' %}
+                <img class="card__img" src="{% static 'img/room-deluxe.jpg' %}" alt="{{ room.name }}">
+              {% elif room.room_type == 'suite' %}
+                <img class="card__img" src="{% static 'img/room-suite.jpg' %}" alt="{{ room.name }}">
+              {% elif room.room_type == 'penthouse' %}
+                <img class="card__img" src="{% static 'img/room-penthouse.jpg' %}" alt="{{ room.name }}">
+              {% else %}
+                <img class="card__img" src="{% static 'img/room-placeholder.jpg' %}" alt="{{ room.name }}">
+              {% endif %}
+            {% endif %}
+          </div>
+          <div class="card__body">
+            <span class="card__badge">{{ room.room_type }}</span>
+            <h3 class="card__title">{{ room.name }}</h3>
+            <p class="card__text">{{ room.description|truncatewords:22 }}</p>
+            <div style="display:flex;align-items:center;gap:1.5rem;font-size:.8rem;color:var(--text-ghost);margin-bottom:1.25rem;">
+              <span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;display:inline;margin-right:3px;vertical-align:middle;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                {{ room.capacity }} Guest{{ room.capacity|pluralize }}
+              </span>
+              {% if room.size_sqft %}
+                <span>{{ room.size_sqft }} sq ft</span>
+              {% endif %}
+            </div>
+            <div style="display:flex;align-items:baseline;justify-content:space-between;">
+              <div class="card__price">
+                &#x20B9;{{ room.price|floatformat:0 }}
+                <small>/ night</small>
+              </div>
+              <div style="display:flex;gap:.5rem;">
+                <a href="{% url 'room_detail' room.pk %}" class="btn btn--outline-gold btn--sm">Details</a>
+                {% if user.is_authenticated %}
+                  <a href="{% url 'book_room' room.pk %}" class="btn btn--gold btn--sm">Book</a>
+                {% else %}
+                  <a href="{% url 'login' %}?next={% url 'book_room' room.pk %}" class="btn btn--gold btn--sm">Book</a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% if room.is_available %}
+            <div class="card__footer">
+              <span style="font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#1e8449;">
+                &#x25CF; Available
+              </span>
+              <span style="font-size:.78rem;color:var(--text-ghost);">Instant Confirmation</span>
+            </div>
+          {% else %}
+            <div class="card__footer" style="background:rgba(192,57,43,.04);">
+              <span style="font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#c0392b;">
+                &#x25CF; Unavailable
+              </span>
+            </div>
+          {% endif %}
+        </div>
+      {% empty %}
+        <div style="grid-column:1/-1;text-align:center;padding:5rem 0;color:var(--text-muted);">
+          <p style="font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;margin-bottom:1rem;">No rooms match your search.</p>
+          <a href="{% url 'rooms' %}" class="btn btn--dark">View All Rooms</a>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- PAGINATION -->
+    {% if is_paginated %}
+      <div class="pagination flex-center mt-4" data-reveal>
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}" class="page-link">&larr;</a>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+          <a href="?page={{ num }}" class="page-link {% if page_obj.number == num %}current{% endif %}">{{ num }}</a>
+        {% endfor %}
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}" class="page-link">&rarr;</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

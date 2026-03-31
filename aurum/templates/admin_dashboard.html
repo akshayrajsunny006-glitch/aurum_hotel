@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="dashboard" style="padding-top:0;">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" style="position:fixed;height:100vh;z-index:90;">
+    <div class="sidebar__logo">
+      <a href="{% url 'home' %}" style="color:inherit;">Aurum</a>
+      <span>Administration</span>
+    </div>
+    <nav class="sidebar__nav">
+      <div class="sidebar__section-label">Overview</div>
+      <a href="{% url 'admin_dashboard' %}"
+         class="sidebar__link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+
+      <div class="sidebar__section-label">Management</div>
+      <a href="{% url 'admin_bookings' %}"
+         class="sidebar__link {% if request.resolver_match.url_name == 'admin_bookings' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        All Bookings
+      </a>
+      <a href="{% url 'admin_rooms' %}"
+         class="sidebar__link {% if request.resolver_match.url_name == 'admin_rooms' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        Rooms
+      </a>
+      <a href="{% url 'admin_guests' %}"
+         class="sidebar__link {% if request.resolver_match.url_name == 'admin_guests' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        Guests
+      </a>
+      <div class="sidebar__section-label">Settings</div>
+      <a href="/admin/" class="sidebar__link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+        Django Admin
+      </a>
+    </nav>
+    <div class="sidebar__footer">
+      <a href="{% url 'home' %}" style="font-size:.78rem;color:rgba(245,240,232,.4);">
+        &larr; Back to Site
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content" style="margin-left:260px;min-height:100vh;">
+    <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;">
+      <div>
+        <span class="eyebrow">Admin</span>
+        <h1>Dashboard</h1>
+      </div>
+      <a href="{% url 'admin_rooms' %}?action=add" class="btn btn--gold">+ Add Room</a>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid" data-reveal>
+      <div class="stat-card">
+        <div class="stat-card__label">Total Bookings</div>
+        <div class="stat-card__value">{{ stats.total_bookings|default:0 }}</div>
+        <div class="stat-card__sub">All time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__label">Active Guests</div>
+        <div class="stat-card__value">{{ stats.active_guests|default:0 }}</div>
+        <div class="stat-card__sub">Checked in today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__label">Monthly Revenue</div>
+        <div class="stat-card__value" style="font-size:1.8rem;">&#x20B9;{{ stats.monthly_revenue|default:0|floatformat:0 }}</div>
+        <div class="stat-card__sub">This month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__label">Occupancy Rate</div>
+        <div class="stat-card__value">{{ stats.occupancy|default:0 }}%</div>
+        <div class="stat-card__sub">Current month</div>
+      </div>
+    </div>
+
+    <!-- PENDING BOOKINGS -->
+    <div style="background:var(--white);box-shadow:var(--shadow-sm);margin-bottom:2rem;" data-reveal>
+      <div style="padding:1.5rem 1.75rem;border-bottom:1px solid var(--ivory-warm);display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:1.3rem;font-weight:400;">
+          Pending Approvals
+          {% if pending_count %}
+            <span style="display:inline-block;background:var(--gold);color:var(--charcoal);font-size:.65rem;font-weight:500;padding:.15rem .55rem;margin-left:.5rem;vertical-align:middle;">{{ pending_count }}</span>
+          {% endif %}
+        </h3>
+        <a href="{% url 'admin_bookings' %}?status=pending" class="btn btn--outline-gold btn--sm">View All</a>
+      </div>
+      <table class="luxury-table">
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Guest</th>
+            <th>Room</th>
+            <th>Check-in</th>
+            <th>Check-out</th>
+            <th>Amount</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for booking in pending_bookings %}
+            <tr>
+              <td style="font-family:'Cormorant Garamond',serif;">{{ booking.reference|upper }}</td>
+              <td>{{ booking.user.get_full_name|default:booking.user.username }}</td>
+              <td>{{ booking.room.name }}</td>
+              <td>{{ booking.checkin|date:"d M Y" }}</td>
+              <td>{{ booking.checkout|date:"d M Y" }}</td>
+              <td>&#x20B9;{{ booking.total_price|floatformat:0 }}</td>
+              <td>
+                <div style="display:flex;gap:.5rem;">
+                  <a href="{% url 'admin_approve_booking' booking.pk %}"
+                     class="btn btn--gold btn--sm">Approve</a>
+                  <a href="{% url 'admin_reject_booking' booking.pk %}"
+                     class="btn btn--sm" style="border:1px solid rgba(192,57,43,.4);color:#c0392b;"
+                     data-confirm="Reject this booking?">Reject</a>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" style="text-align:center;padding:2.5rem;color:var(--text-ghost);">
+                No pending bookings
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- RECENT ACTIVITY -->
+    <div style="background:var(--white);box-shadow:var(--shadow-sm);" data-reveal>
+      <div style="padding:1.5rem 1.75rem;border-bottom:1px solid var(--ivory-warm);">
+        <h3 style="font-size:1.3rem;font-weight:400;">Recent Activity</h3>
+      </div>
+      <table class="luxury-table">
+        <thead>
+          <tr>
+            <th>Ref</th>
+            <th>Guest</th>
+            <th>Room</th>
+            <th>Date</th>
+            <th>Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for booking in recent_bookings %}
+            <tr data-href="{% url 'admin_booking_detail' booking.pk %}">
+              <td style="font-family:'Cormorant Garamond',serif;">{{ booking.reference|upper }}</td>
+              <td>{{ booking.user.get_full_name|default:booking.user.username }}</td>
+              <td>{{ booking.room.name }}</td>
+              <td>{{ booking.created_at|date:"d M Y, H:i" }}</td>
+              <td>&#x20B9;{{ booking.total_price|floatformat:0 }}</td>
+              <td><span class="status status--{{ booking.status }}">{{ booking.status }}</span></td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" style="text-align:center;padding:2.5rem;color:var(--text-ghost);">
+                No bookings yet
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+{% endblock %}

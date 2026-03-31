@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Account{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+{% block footer %}{% endblock %}
+{% block header_class %}site-header--light{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+
+  <!-- LEFT VISUAL -->
+  <div class="auth-page__visual">
+    <div class="auth-page__visual-bg"
+         style="background-image:
+           linear-gradient(180deg, rgba(26,26,26,0.25) 0%, rgba(26,26,26,0.88) 100%),
+           url('{% static 'img/register-bg.jpg' %}');
+           background-size:cover;background-position:center;">
+    </div>
+    <div class="auth-page__visual-content">
+      <span class="eyebrow">New Member</span>
+      <h2>A World of<br>Quiet Privilege</h2>
+      <p>Join Aurum and unlock early access, exclusive rates, and a seamless booking experience.</p>
+    </div>
+  </div>
+
+  <!-- RIGHT FORM -->
+  <div class="auth-page__form">
+    <div class="auth-box">
+
+      <a href="{% url 'home' %}" class="auth-box__logo">
+        Aurum
+        <span>Luxury Collection</span>
+      </a>
+
+      <h2 class="auth-box__heading">Create Account</h2>
+      <p class="auth-box__sub">Join our community of discerning travellers.</p>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert--error">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <form method="post" action="{% url 'register' %}" novalidate>
+        {% csrf_token %}
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="id_first_name">First Name</label>
+            <input class="form-control" type="text" id="id_first_name" name="first_name"
+              value="{{ form.first_name.value|default:'' }}" placeholder="Priya">
+            {% if form.first_name.errors %}
+              <div class="form-error">{{ form.first_name.errors|join:', ' }}</div>
+            {% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="id_last_name">Last Name</label>
+            <input class="form-control" type="text" id="id_last_name" name="last_name"
+              value="{{ form.last_name.value|default:'' }}" placeholder="Sharma">
+            {% if form.last_name.errors %}
+              <div class="form-error">{{ form.last_name.errors|join:', ' }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_username">Username</label>
+          <input class="form-control" type="text" id="id_username" name="username"
+            value="{{ form.username.value|default:'' }}" autocomplete="username" placeholder="priyasharma">
+          {% if form.username.errors %}
+            <div class="form-error">{{ form.username.errors|join:', ' }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_email">Email Address</label>
+          <input class="form-control" type="email" id="id_email" name="email"
+            value="{{ form.email.value|default:'' }}" autocomplete="email" placeholder="priya@example.com">
+          {% if form.email.errors %}
+            <div class="form-error">{{ form.email.errors|join:', ' }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="id_password1">Password</label>
+            <input class="form-control" type="password" id="id_password1" name="password1"
+              autocomplete="new-password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;">
+            {% if form.password1.errors %}
+              <div class="form-error">{{ form.password1.errors|join:', ' }}</div>
+            {% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="id_password2">Confirm Password</label>
+            <input class="form-control" type="password" id="id_password2" name="password2"
+              autocomplete="new-password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;">
+            {% if form.password2.errors %}
+              <div class="form-error">{{ form.password2.errors|join:', ' }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div style="margin-bottom:1.75rem;">
+          <p style="font-size:.78rem;color:var(--text-ghost);line-height:1.6;">
+            By creating an account you agree to our
+            <a href="#" style="color:var(--gold-dark);text-decoration:underline;">Terms of Service</a>
+            and
+            <a href="#" style="color:var(--gold-dark);text-decoration:underline;">Privacy Policy</a>.
+          </p>
+        </div>
+
+        <button type="submit" class="btn btn--gold btn--full btn--lg">
+          Create My Account
+        </button>
+      </form>
+
+      <div class="auth-box__footer">
+        Already a member?
+        <a href="{% url 'login' %}">Sign in &rarr;</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Book {{ room.name }}{% endblock %}
+{% block header_class %}site-header--light{% endblock %}
+
+{% block content %}
+<div class="booking-page">
+  <div class="container">
+
+    <!-- STEPS -->
+    <div class="steps mb-4" data-reveal>
+      <div class="step done">
+        <div class="step__num">&#10003;</div>
+        <span>Choose Room</span>
+      </div>
+      <div class="step__sep"></div>
+      <div class="step active">
+        <div class="step__num">2</div>
+        <span>Your Details</span>
+      </div>
+      <div class="step__sep"></div>
+      <div class="step">
+        <div class="step__num">3</div>
+        <span>Confirm</span>
+      </div>
+    </div>
+
+    <div class="booking-layout">
+
+      <!-- BOOKING FORM -->
+      <div>
+        <div class="booking-card" data-reveal>
+          <div class="booking-card__header">
+            <span class="eyebrow">Step 2 of 3</span>
+            <h2>Your Stay Details</h2>
+          </div>
+
+          <form method="post" action="{% url 'book_room' room.pk %}" novalidate>
+            {% csrf_token %}
+
+            <h4 style="font-family:'Cormorant Garamond',serif;font-weight:400;font-size:1.2rem;margin-bottom:1.25rem;padding-bottom:.75rem;border-bottom:1px solid var(--ivory-warm);">
+              Dates &amp; Guests
+            </h4>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="checkin">Check-in Date</label>
+                <input class="form-control" type="date" id="checkin" name="checkin"
+                  value="{{ form.checkin.value|default:'' }}" required>
+                {% if form.checkin.errors %}
+                  <div class="form-error">{{ form.checkin.errors|join:', ' }}</div>
+                {% endif %}
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="checkout">Check-out Date</label>
+                <input class="form-control" type="date" id="checkout" name="checkout"
+                  value="{{ form.checkout.value|default:'' }}" required>
+                {% if form.checkout.errors %}
+                  <div class="form-error">{{ form.checkout.errors|join:', ' }}</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="guests">Number of Guests</label>
+              <select class="form-control" id="guests" name="guests">
+                {% for i in room_capacity_range %}
+                  <option value="{{ i }}" {% if form.guests.value == i|stringformat:'i' %}selected{% endif %}>
+                    {{ i }} Guest{{ i|pluralize }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <h4 style="font-family:'Cormorant Garamond',serif;font-weight:400;font-size:1.2rem;margin:2rem 0 1.25rem;padding-bottom:.75rem;border-bottom:1px solid var(--ivory-warm);">
+              Special Requests
+            </h4>
+
+            <div class="form-group">
+              <label class="form-label" for="special_requests">Requests &amp; Preferences <span style="font-weight:300;text-transform:none;letter-spacing:0;">(optional)</span></label>
+              <textarea class="form-control" id="special_requests" name="special_requests"
+                rows="4" placeholder="Early check-in, dietary requirements, occasion, preferred floor...">{{ form.special_requests.value|default:'' }}</textarea>
+            </div>
+
+            <h4 style="font-family:'Cormorant Garamond',serif;font-weight:400;font-size:1.2rem;margin:2rem 0 1.25rem;padding-bottom:.75rem;border-bottom:1px solid var(--ivory-warm);">
+              Add-ons
+            </h4>
+
+            <div class="checkbox-group mb-4">
+              <label class="checkbox-label">
+                <input type="checkbox" name="breakfast" {% if form.breakfast.value %}checked{% endif %}>
+                Breakfast Included (+&#x20B9;850/night)
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="airport_transfer" {% if form.airport_transfer.value %}checked{% endif %}>
+                Airport Transfer (+&#x20B9;2,000)
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="spa_package" {% if form.spa_package.value %}checked{% endif %}>
+                Spa Welcome Package (+&#x20B9;3,500)
+              </label>
+            </div>
+
+            {% if form.non_field_errors %}
+              <div class="alert alert--error">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+              <button type="submit" class="btn btn--gold btn--lg">
+                Confirm &amp; Review &rarr;
+              </button>
+              <a href="{% url 'room_detail' room.pk %}" class="btn btn--outline-gold btn--lg">
+                &larr; Back to Room
+              </a>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+      <!-- SUMMARY SIDEBAR -->
+      <div>
+        <div class="summary-card" data-reveal>
+          {% if room.image %}
+            <img src="{{ room.image.url }}" alt="{{ room.name }}" class="summary-img">
+          {% else %}
+            {% if room.room_type == 'single' %}
+              <img src="{% static 'img/room-single.jpg' %}" alt="{{ room.name }}" class="summary-img">
+            {% elif room.room_type == 'double' %}
+              <img src="{% static 'img/room-double.jpg' %}" alt="{{ room.name }}" class="summary-img">
+            {% elif room.room_type == 'deluxe' %}
+              <img src="{% static 'img/room-deluxe.jpg' %}" alt="{{ room.name }}" class="summary-img">
+            {% elif room.room_type == 'suite' %}
+              <img src="{% static 'img/room-suite.jpg' %}" alt="{{ room.name }}" class="summary-img">
+            {% elif room.room_type == 'penthouse' %}
+              <img src="{% static 'img/room-penthouse.jpg' %}" alt="{{ room.name }}" class="summary-img">
+            {% else %}
+              <img src="{% static 'img/room-placeholder.jpg' %}" alt="{{ room.name }}" class="summary-img">
+            {% endif %}
+          {% endif %}
+
+          <span class="eyebrow" style="color:var(--gold);">Your Selection</span>
+          <h3>{{ room.name }}</h3>
+
+          <div class="summary-row">
+            <span class="summary-row__label">Room Type</span>
+            <span>{{ room.room_type }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-row__label">Capacity</span>
+            <span>{{ room.capacity }} Guest{{ room.capacity|pluralize }}</span>
+          </div>
+          <div class="summary-row" id="nights-row" style="display:none;">
+            <span class="summary-row__label">Nights</span>
+            <span id="nights-count">-</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-row__label">Rate</span>
+            <span
+              id="room-rate"
+              data-rate="{{ room.price }}">
+              &#x20B9;{{ room.price|floatformat:0 }}/night
+            </span>
+          </div>
+
+          <div class="summary-total">
+            <span class="summary-total__label">Estimated Total</span>
+            <span class="summary-total__price">&#x20B9;<span id="total-price">{{ room.price|floatformat:0 }}</span></span>
+          </div>
+
+          <p style="font-size:.75rem;color:rgba(245,240,232,.4);margin-top:1rem;line-height:1.6;">
+            Final amount confirmed on next step. Taxes and fees may apply.
+            Free cancellation up to 48 hours before check-in.
+          </p>
+        </div>
+
+        <div style="background:var(--ivory-warm);padding:1.5rem;margin-top:1rem;" data-reveal>
+          <div style="font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:.75rem;">
+            Aurum Promise
+          </div>
+          <ul style="display:flex;flex-direction:column;gap:.6rem;">
+            <li style="font-size:.82rem;color:var(--text-muted);display:flex;gap:.6rem;align-items:flex-start;">
+              <span style="color:var(--gold);flex-shrink:0;">&#10003;</span>
+              Best Rate Guarantee
+            </li>
+            <li style="font-size:.82rem;color:var(--text-muted);display:flex;gap:.6rem;align-items:flex-start;">
+              <span style="color:var(--gold);flex-shrink:0;">&#10003;</span>
+              Free Cancellation (48h)
+            </li>
+            <li style="font-size:.82rem;color:var(--text-muted);display:flex;gap:.6rem;align-items:flex-start;">
+              <span style="color:var(--gold);flex-shrink:0;">&#10003;</span>
+              Instant Confirmation
+            </li>
+            <li style="font-size:.82rem;color:var(--text-muted);display:flex;gap:.6rem;align-items:flex-start;">
+              <span style="color:var(--gold);flex-shrink:0;">&#10003;</span>
+              24/7 Concierge Support
+            </li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

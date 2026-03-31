@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sign In{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+{% block footer %}{% endblock %}
+{% block header_class %}site-header--light{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+
+  <!-- LEFT VISUAL -->
+  <div class="auth-page__visual">
+    <div class="auth-page__visual-bg"
+         style="background-image:
+           linear-gradient(180deg, rgba(26,26,26,0.25) 0%, rgba(26,26,26,0.88) 100%),
+           url('{% static 'img/auth-bg.jpg' %}');
+           background-size:cover;background-position:center;">
+    </div>
+    <div class="auth-page__visual-content">
+      <span class="eyebrow">Welcome back</span>
+      <h2>Every Return<br>is a Homecoming</h2>
+      <p>Your preferences, your history, your Aurum&mdash;<br>all waiting for you.</p>
+    </div>
+  </div>
+
+  <!-- RIGHT FORM -->
+  <div class="auth-page__form">
+    <div class="auth-box">
+
+      <a href="{% url 'home' %}" class="auth-box__logo">
+        Aurum
+        <span>Luxury Collection</span>
+      </a>
+
+      <h2 class="auth-box__heading">Sign In</h2>
+      <p class="auth-box__sub">Good to have you back.</p>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert--error">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <form method="post" action="{% url 'login' %}" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label class="form-label" for="id_username">Username or Email</label>
+          <input
+            class="form-control {% if form.username.errors %}is-error{% endif %}"
+            type="text"
+            id="id_username"
+            name="username"
+            value="{{ form.username.value|default:'' }}"
+            autocomplete="username"
+            placeholder="your@email.com">
+          {% if form.username.errors %}
+            <div class="form-error">{{ form.username.errors|join:', ' }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;">
+            <label class="form-label" for="id_password" style="margin-bottom:0;">Password</label>
+            <a href="{% url 'password_reset' %}" style="font-size:.78rem;color:var(--gold-dark);text-decoration:underline;text-underline-offset:3px;">Forgot?</a>
+          </div>
+          <input
+            class="form-control {% if form.password.errors %}is-error{% endif %}"
+            type="password"
+            id="id_password"
+            name="password"
+            autocomplete="current-password"
+            placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;">
+          {% if form.password.errors %}
+            <div class="form-error">{{ form.password.errors|join:', ' }}</div>
+          {% endif %}
+        </div>
+
+        <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:1.75rem;">
+          <input type="checkbox" id="remember" name="remember" style="accent-color:var(--gold);width:15px;height:15px;cursor:pointer;">
+          <label for="remember" style="font-size:.85rem;color:var(--text-muted);cursor:pointer;">Remember me</label>
+        </div>
+
+        <button type="submit" class="btn btn--gold btn--full btn--lg">
+          Sign In to Aurum
+        </button>
+
+        <input type="hidden" name="next" value="{{ next }}">
+      </form>
+
+      <div class="auth-box__footer">
+        New to Aurum?
+        <a href="{% url 'register' %}">Create an account &rarr;</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

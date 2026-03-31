@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if room %}Edit Room{% else %}Add Room{% endif %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="dashboard" style="padding-top:0;">
+
+  <aside class="sidebar" style="position:fixed;height:100vh;z-index:90;">
+    <div class="sidebar__logo">
+      <a href="{% url 'home' %}" style="color:inherit;">Aurum</a>
+      <span>Administration</span>
+    </div>
+    <nav class="sidebar__nav">
+      <div class="sidebar__section-label">Overview</div>
+      <a href="{% url 'admin_dashboard' %}" class="sidebar__link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+      <div class="sidebar__section-label">Management</div>
+      <a href="{% url 'admin_bookings' %}" class="sidebar__link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        All Bookings
+      </a>
+      <a href="{% url 'admin_rooms' %}" class="sidebar__link active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        Rooms
+      </a>
+    </nav>
+    <div class="sidebar__footer">
+      <a href="{% url 'admin_rooms' %}" style="font-size:.78rem;color:rgba(245,240,232,.4);">&larr; Back to Rooms</a>
+    </div>
+  </aside>
+
+  <main class="main-content" style="margin-left:260px;min-height:100vh;">
+    <div class="page-header">
+      <span class="eyebrow">{% if room %}Edit{% else %}New{% endif %}</span>
+      <h1>{% if room %}{{ room.name }}{% else %}Add a Room{% endif %}</h1>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:2rem;align-items:start;">
+
+      <!-- FORM -->
+      <div class="booking-card" data-reveal>
+        <form method="post" enctype="multipart/form-data" action="{% if room %}{% url 'admin_room_edit' room.pk %}{% else %}{% url 'admin_room_add' %}{% endif %}" novalidate>
+          {% csrf_token %}
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="name">Room Name</label>
+              <input class="form-control" type="text" id="name" name="name"
+                     value="{{ form.name.value|default:room.name|default:'' }}"
+                     placeholder="Premier Ocean Suite" required>
+              {% if form.name.errors %}<div class="form-error">{{ form.name.errors|join:', ' }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="room_number">Room Number</label>
+              <input class="form-control" type="text" id="room_number" name="room_number"
+                     value="{{ form.room_number.value|default:room.room_number|default:'' }}"
+                     placeholder="101">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="room_type">Room Type</label>
+              <select class="form-control" id="room_type" name="room_type">
+                {% for val, label in room_types %}
+                  <option value="{{ val }}" {% if form.room_type.value == val or room.room_type == val %}selected{% endif %}>{{ label }}</option>
+                {% empty %}
+                  <option value="single">Single</option>
+                  <option value="double">Double</option>
+                  <option value="deluxe">Deluxe</option>
+                  <option value="suite">Suite</option>
+                  <option value="penthouse">Penthouse</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="floor">Floor</label>
+              <input class="form-control" type="number" id="floor" name="floor"
+                     value="{{ form.floor.value|default:room.floor|default:'' }}"
+                     placeholder="3" min="1">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="capacity">Max Guests</label>
+              <input class="form-control" type="number" id="capacity" name="capacity"
+                     value="{{ form.capacity.value|default:room.capacity|default:'2' }}"
+                     min="1" max="10">
+              {% if form.capacity.errors %}<div class="form-error">{{ form.capacity.errors|join:', ' }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="bed_type">Bed Type</label>
+              <select class="form-control" id="bed_type" name="bed_type">
+                <option value="King"  {% if room.bed_type == 'King'  %}selected{% endif %}>King</option>
+                <option value="Queen" {% if room.bed_type == 'Queen' %}selected{% endif %}>Queen</option>
+                <option value="Twin"  {% if room.bed_type == 'Twin'  %}selected{% endif %}>Twin</option>
+                <option value="Double"{% if room.bed_type == 'Double'%}selected{% endif %}>Double</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="price">Rate per Night (&#x20B9;)</label>
+              <input class="form-control" type="number" id="price" name="price"
+                     value="{{ form.price.value|default:room.price|default:'' }}"
+                     placeholder="12500" min="0" step="100" required>
+              {% if form.price.errors %}<div class="form-error">{{ form.price.errors|join:', ' }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="size_sqft">Size (sq ft)</label>
+              <input class="form-control" type="number" id="size_sqft" name="size_sqft"
+                     value="{{ form.size_sqft.value|default:room.size_sqft|default:'' }}"
+                     placeholder="450">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="description">Description</label>
+            <textarea class="form-control" id="description" name="description" rows="5"
+                      placeholder="Describe the room's features, views, and character...">{{ form.description.value|default:room.description|default:'' }}</textarea>
+            {% if form.description.errors %}<div class="form-error">{{ form.description.errors|join:', ' }}</div>{% endif %}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="image">Room Image</label>
+            {% if room and room.image %}
+              <div style="margin-bottom:.75rem;">
+                <img src="{{ room.image.url }}" alt="{{ room.name }}"
+                     style="width:180px;height:120px;object-fit:cover;display:block;margin-bottom:.5rem;">
+                <label style="display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:var(--text-muted);cursor:pointer;">
+                  <input type="checkbox" name="image-clear" style="accent-color:var(--gold);">
+                  Remove current image
+                </label>
+              </div>
+            {% endif %}
+            <input class="form-control" type="file" id="image" name="image"
+                   accept="image/*" style="padding:.65rem;">
+            <div class="form-hint">JPG, PNG or WebP. Recommended: 1200 &times; 900 px.</div>
+          </div>
+
+          <div class="form-group">
+            <label style="display:flex;align-items:center;gap:.75rem;cursor:pointer;">
+              <input type="checkbox" name="is_available" id="is_available"
+                     style="accent-color:var(--gold);width:16px;height:16px;"
+                     {% if room.is_available or not room %}checked{% endif %}>
+              <span style="font-size:.88rem;">Room is available for booking</span>
+            </label>
+          </div>
+
+          <div style="display:flex;gap:1rem;flex-wrap:wrap;padding-top:1rem;border-top:1px solid var(--ivory-warm);">
+            <button type="submit" class="btn btn--gold btn--lg">
+              {% if room %}Save Changes{% else %}Add Room{% endif %}
+            </button>
+            <a href="{% url 'admin_rooms' %}" class="btn btn--outline-gold btn--lg">Cancel</a>
+            {% if room %}
+              <a href="{% url 'admin_room_delete' room.pk %}"
+                 class="btn btn--lg"
+                 style="border:1px solid rgba(192,57,43,.4);color:#c0392b;margin-left:auto;"
+                 data-confirm="Permanently delete this room? This cannot be undone.">
+                Delete Room
+              </a>
+            {% endif %}
+          </div>
+
+        </form>
+      </div>
+
+      <!-- PREVIEW / TIPS -->
+      <div data-reveal>
+        {% if room and room.image %}
+          <div style="margin-bottom:1.5rem;overflow:hidden;box-shadow:var(--shadow-md);">
+            <img src="{{ room.image.url }}" alt="{{ room.name }}"
+                 style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block;">
+          </div>
+        {% endif %}
+
+        <div style="background:var(--charcoal);padding:2rem;color:var(--ivory);">
+          <div style="font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;">
+            Image Guidelines
+          </div>
+          <ul style="display:flex;flex-direction:column;gap:.75rem;">
+            <li style="font-size:.83rem;color:rgba(245,240,232,.6);display:flex;gap:.6rem;">
+              <span style="color:var(--gold);flex-shrink:0;">&#10003;</span>
+              Minimum 1200 &times; 900 pixels
+            </li>
+            <li style="font-size:.83rem;color:rgba(245,240,232,.6);display:flex;gap:.6rem;">
+              <span style="color:var(--gold);flex-shrink:0;">&#10003;</span>
+              Natural or warm artificial lighting
+            </li>
+            <li style="font-size:.83rem;color:rgba(245,240,232,.6);display:flex;gap:.6rem;">
+              <span style="color:var(--gold);flex-shrink:0;">&#10003;</span>
+              No watermarks or text overlays
+            </li>
+            <li style="font-size:.83rem;color:rgba(245,240,232,.6);display:flex;gap:.6rem;">
+              <span style="color:var(--gold);flex-shrink:0;">&#10003;</span>
+              Beds made, room staged
+            </li>
+            <li style="font-size:.83rem;color:rgba(245,240,232,.6);display:flex;gap:.6rem;">
+              <span style="color:var(--gold);flex-shrink:0;">&#10003;</span>
+              Under 5 MB file size
+            </li>
+          </ul>
+        </div>
+
+        <div style="background:var(--ivory-warm);padding:1.5rem;margin-top:1rem;">
+          <div style="font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.75rem;">
+            Description Tips
+          </div>
+          <p style="font-size:.82rem;color:var(--text-muted);line-height:1.75;">
+            Mention the view, the bed type, key amenities, and the mood of the room.
+            Keep it between 60&ndash;120 words for best readability.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}

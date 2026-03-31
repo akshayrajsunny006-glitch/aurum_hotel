@@ -1,0 +1,138 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Aurum Hotel{% endblock %} | A Rare Address</title>
+  <meta name="description" content="{% block meta_desc %}Aurum Hotel - Where luxury finds its true expression.{% endblock %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/luxury.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+  <!-- MOBILE NAV -->
+  <nav class="mobile-nav" role="dialog" aria-label="Mobile navigation">
+    <button class="mobile-nav__close" aria-label="Close menu">&times;</button>
+    <a href="{% url 'home' %}">Home</a>
+    <a href="{% url 'rooms' %}">Rooms</a>
+    <a href="{% url 'about' %}">About</a>
+    <a href="{% url 'contact' %}">Contact</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+      <a href="{% url 'logout' %}">Sign Out</a>
+    {% else %}
+      <a href="{% url 'login' %}">Sign In</a>
+      <a href="{% url 'register' %}">Join</a>
+    {% endif %}
+  </nav>
+
+  <!-- SITE HEADER -->
+  <header class="site-header {% block header_class %}{% endblock %}">
+    <div class="container">
+      <nav class="nav">
+        <a href="{% url 'home' %}" class="nav__logo">
+          Aurum
+          <span>Luxury Collection</span>
+        </a>
+
+        <div class="nav__links">
+          <a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>Home</a>
+          <a href="{% url 'rooms' %}" {% if request.resolver_match.url_name == 'rooms' %}class="active"{% endif %}>Rooms</a>
+          <a href="{% url 'about' %}" {% if request.resolver_match.url_name == 'about' %}class="active"{% endif %}>About</a>
+          <a href="{% url 'contact' %}" {% if request.resolver_match.url_name == 'contact' %}class="active"{% endif %}>Contact</a>
+        </div>
+
+        <div class="nav__actions">
+          {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="btn btn--outline-gold btn--sm">
+              Dashboard
+            </a>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn btn--outline-ivory btn--sm">Sign In</a>
+            <a href="{% url 'register' %}" class="btn btn--gold btn--sm">Reserve</a>
+          {% endif %}
+          <button class="nav__toggle" aria-label="Open menu">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MESSAGES -->
+  {% if messages %}
+    <div class="messages-list" style="position:fixed;top:5rem;right:1.5rem;z-index:500;max-width:380px;">
+      {% for message in messages %}
+        <div class="message-item {% if message.tags %}{{ message.tags }}{% endif %}" data-dismissible>
+          {{ message }}
+          <button data-dismiss style="float:right;background:none;border:none;cursor:pointer;font-size:1rem;line-height:1;">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- PAGE CONTENT -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- SITE FOOTER -->
+  {% block footer %}
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-brand__logo">Aurum</div>
+          <div class="footer-brand__tagline">Luxury Collection</div>
+          <p class="footer-brand__text">
+            Where refined taste meets thoughtful hospitality.
+            A sanctuary of calm at the heart of the city.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="{% url 'rooms' %}">Our Rooms</a></li>
+            <li><a href="#">Dining</a></li>
+            <li><a href="#">Spa &amp; Wellness</a></li>
+            <li><a href="#">Events</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guests</h4>
+          <ul>
+            <li><a href="{% url 'login' %}">Sign In</a></li>
+            <li><a href="{% url 'register' %}">Create Account</a></li>
+            <li><a href="#">Loyalty Programme</a></li>
+            <li><a href="#">Gift Cards</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="{% url 'contact' %}">General Enquiries</a></li>
+            <li><a href="#">+91 44 1234 5678</a></li>
+            <li><a href="#">reservations@aurum.com</a></li>
+            <li><a href="#">Chennai, Tamil Nadu</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; {% now "Y" %} Aurum Luxury Hotels. All rights reserved.</span>
+        <div style="display:flex;gap:1.5rem;">
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Cookies</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  {% endblock %}
+
+  <script src="{% static 'js/luxury.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

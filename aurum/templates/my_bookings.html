@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Bookings{% endblock %}
+{% block header_class %}site-header--light{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Your Stays</span>
+    <h1>My Bookings</h1>
+    <div class="divider" style="margin-top:1.25rem;"></div>
+  </div>
+</div>
+
+<section class="section--sm" style="background:var(--ivory);padding-top:3rem;padding-bottom:5rem;">
+  <div class="container">
+
+    <!-- FILTER TABS -->
+    <div style="display:flex;gap:0;border-bottom:1px solid var(--ivory-deep);margin-bottom:2.5rem;">
+      {% for tab, label in status_tabs %}
+        <a href="?status={{ tab }}"
+           style="padding:.75rem 1.5rem;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:{% if active_tab == tab %}var(--charcoal){% else %}var(--text-ghost){% endif %};border-bottom:2px solid {% if active_tab == tab %}var(--gold){% else %}transparent{% endif %};transition:all .3s;margin-bottom:-1px;">
+          {{ label }}
+        </a>
+      {% endfor %}
+    </div>
+
+    <!-- BOOKINGS TABLE -->
+    <div style="background:var(--white);box-shadow:var(--shadow-sm);" data-reveal>
+      <table class="luxury-table">
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Room</th>
+            <th>Check-in</th>
+            <th>Check-out</th>
+            <th>Nights</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for booking in bookings %}
+            <tr>
+              <td>
+                <span style="font-family:'Cormorant Garamond',serif;font-size:1rem;">
+                  {{ booking.reference|upper }}
+                </span>
+              </td>
+              <td>
+                <div style="font-weight:400;">{{ booking.room.name }}</div>
+                <div style="font-size:.78rem;color:var(--text-ghost);">{{ booking.room.room_type }}</div>
+              </td>
+              <td>{{ booking.checkin|date:"d M Y" }}</td>
+              <td>{{ booking.checkout|date:"d M Y" }}</td>
+              <td>{{ booking.nights }}</td>
+              <td>&#x20B9;{{ booking.total_price|floatformat:0 }}</td>
+              <td><span class="status status--{{ booking.status }}">{{ booking.status }}</span></td>
+              <td>
+                <div style="display:flex;gap:.5rem;justify-content:flex-end;">
+                  <a href="{% url 'booking_detail' booking.pk %}" class="btn btn--outline-gold btn--sm">View</a>
+                  {% if booking.can_cancel %}
+                    <a href="{% url 'cancel_booking' booking.pk %}"
+                       class="btn btn--sm"
+                       style="border:1px solid rgba(192,57,43,.4);color:#c0392b;"
+                       data-confirm="Cancel this booking?">
+                      Cancel
+                    </a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="8" style="text-align:center;padding:4rem;color:var(--text-ghost);">
+                <span style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;display:block;margin-bottom:1rem;">
+                  No bookings found
+                </span>
+                <a href="{% url 'rooms' %}" class="btn btn--gold">Explore Our Rooms</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if is_paginated %}
+      <div class="pagination flex-center mt-4">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}" class="page-link">&larr;</a>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+          <a href="?page={{ num }}" class="page-link {% if page_obj.number == num %}current{% endif %}">{{ num }}</a>
+        {% endfor %}
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}" class="page-link">&rarr;</a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}

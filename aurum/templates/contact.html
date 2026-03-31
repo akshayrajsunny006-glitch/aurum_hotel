@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact{% endblock %}
+{% block header_class %}site-header--light{% endblock %}
+
+{% block content %}
+
+<div class="page-banner">
+  <div class="container">
+    <span class="eyebrow">We Are Here</span>
+    <h1>Get in Touch</h1>
+    <div class="divider" style="margin-top:1.25rem;"></div>
+    <p style="color:rgba(245,240,232,.6);font-size:.95rem;margin-top:.75rem;">
+      Our concierge team responds within 2 hours.
+    </p>
+  </div>
+</div>
+
+<section class="section" style="background:var(--ivory);">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:5rem;align-items:start;">
+
+      <!-- LEFT INFO -->
+      <div>
+        <div data-reveal style="margin-bottom:3rem;">
+          <span class="eyebrow">Address</span>
+          <h3 style="font-size:1.6rem;margin-bottom:.75rem;">Find Us</h3>
+          <p style="font-size:.9rem;color:var(--text-muted);line-height:1.85;">
+            14, Nungambakkam High Road<br>
+            Chennai, Tamil Nadu 600 034<br>
+            India
+          </p>
+        </div>
+
+        <div data-reveal style="margin-bottom:3rem;">
+          <span class="eyebrow">Telephone</span>
+          <h3 style="font-size:1.6rem;margin-bottom:.75rem;">Call Us</h3>
+          <p style="font-size:.9rem;color:var(--text-muted);line-height:1.85;">
+            Reservations: +91 44 1234 5678<br>
+            Concierge: +91 44 1234 5679<br>
+            Events: +91 44 1234 5680
+          </p>
+        </div>
+
+        <div data-reveal style="margin-bottom:3rem;">
+          <span class="eyebrow">Email</span>
+          <h3 style="font-size:1.6rem;margin-bottom:.75rem;">Write to Us</h3>
+          <p style="font-size:.9rem;color:var(--text-muted);line-height:1.85;">
+            reservations@aurum.com<br>
+            concierge@aurum.com<br>
+            events@aurum.com
+          </p>
+        </div>
+
+        <div data-reveal>
+          <span class="eyebrow">Hours</span>
+          <h3 style="font-size:1.6rem;margin-bottom:.75rem;">Front Desk</h3>
+          <p style="font-size:.9rem;color:var(--text-muted);line-height:1.85;">
+            Open 24 hours, every day of the year.<br>
+            Concierge available from 7:00 AM &ndash; 11:00 PM.
+          </p>
+        </div>
+      </div>
+
+      <!-- RIGHT FORM -->
+      <div class="booking-card" data-reveal>
+        <div class="booking-card__header">
+          <span class="eyebrow">Send a Message</span>
+          <h2 style="font-size:2rem;">How Can We Help?</h2>
+        </div>
+
+        {% if success %}
+          <div class="alert alert--success">
+            Thank you. A member of our team will be in touch within 2 hours.
+          </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'contact' %}" novalidate>
+          {% csrf_token %}
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="name">Full Name</label>
+              <input class="form-control" type="text" id="name" name="name"
+                     value="{{ form.name.value|default:'' }}" placeholder="Priya Sharma" required>
+              {% if form.name.errors %}
+                <div class="form-error">{{ form.name.errors|join:', ' }}</div>
+              {% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="email">Email Address</label>
+              <input class="form-control" type="email" id="email" name="email"
+                     value="{{ form.email.value|default:'' }}" placeholder="priya@example.com" required>
+              {% if form.email.errors %}
+                <div class="form-error">{{ form.email.errors|join:', ' }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="phone">Phone Number <span style="font-weight:300;text-transform:none;letter-spacing:0;">(optional)</span></label>
+              <input class="form-control" type="tel" id="phone" name="phone"
+                     value="{{ form.phone.value|default:'' }}" placeholder="+91 98765 43210">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="subject">Subject</label>
+              <select class="form-control" id="subject" name="subject">
+                <option value="">Select a topic</option>
+                <option value="reservation"  {% if form.subject.value == 'reservation'  %}selected{% endif %}>Reservation Enquiry</option>
+                <option value="event"        {% if form.subject.value == 'event'        %}selected{% endif %}>Event / Celebration</option>
+                <option value="corporate"    {% if form.subject.value == 'corporate'    %}selected{% endif %}>Corporate Stay</option>
+                <option value="feedback"     {% if form.subject.value == 'feedback'     %}selected{% endif %}>Feedback</option>
+                <option value="other"        {% if form.subject.value == 'other'        %}selected{% endif %}>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="arrival">Planned Arrival <span style="font-weight:300;text-transform:none;letter-spacing:0;">(if applicable)</span></label>
+            <input class="form-control" type="date" id="arrival" name="arrival"
+                   value="{{ form.arrival.value|default:'' }}">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="message">Your Message</label>
+            <textarea class="form-control" id="message" name="message" rows="5"
+                      placeholder="Please share any details about your stay, preferences, or questions...">{{ form.message.value|default:'' }}</textarea>
+            {% if form.message.errors %}
+              <div class="form-error">{{ form.message.errors|join:', ' }}</div>
+            {% endif %}
+          </div>
+
+          <button type="submit" class="btn btn--gold btn--full btn--lg">
+            Send Message &rarr;
+          </button>
+
+          <p style="text-align:center;font-size:.78rem;color:var(--text-ghost);margin-top:1rem;">
+            We typically respond within 2 business hours.
+          </p>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- MAP PLACEHOLDER -->
+<div style="background:var(--charcoal);height:320px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">
+  <div style="
+    position:absolute;inset:0;
+    background:
+      repeating-linear-gradient(0deg, rgba(201,168,76,.04) 0, rgba(201,168,76,.04) 1px, transparent 1px, transparent 60px),
+      repeating-linear-gradient(90deg, rgba(201,168,76,.04) 0, rgba(201,168,76,.04) 1px, transparent 1px, transparent 60px);
+  "></div>
+  <div style="text-align:center;position:relative;z-index:1;" data-reveal>
+    <div style="
+      width:48px;height:48px;
+      border:1px solid var(--gold);
+      border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      margin:0 auto 1rem;
+      color:var(--gold);font-size:1.5rem;
+    ">&#x2315;</div>
+    <div style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--ivory);margin-bottom:.35rem;">
+      14, Nungambakkam High Road, Chennai
+    </div>
+    <div style="font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(245,240,232,.4);">
+      View on Google Maps
+    </div>
+  </div>
+</div>
+
+{% endblock %}

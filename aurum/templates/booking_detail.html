@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Booking {{ booking.reference|upper }}{% endblock %}
+{% block header_class %}site-header--light{% endblock %}
+
+{% block content %}
+<div class="page-banner" style="padding:9rem 0 4rem;">
+  <div class="container">
+    <span class="eyebrow">Reservation</span>
+    <h1>{{ booking.reference|upper }}</h1>
+  </div>
+</div>
+
+<section class="section--sm" style="background:var(--ivory);padding-top:3rem;padding-bottom:5rem;">
+  <div class="container" style="max-width:960px;">
+
+    <!-- STATUS BAR -->
+    <div style="
+      background:var(--white);
+      box-shadow:var(--shadow-sm);
+      padding:1.25rem 2rem;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:1rem;
+      margin-bottom:2rem;
+    " data-reveal>
+      <div style="display:flex;align-items:center;gap:1.5rem;">
+        <span class="status status--{{ booking.status }}" style="font-size:.7rem;padding:.35rem .85rem;">
+          {{ booking.get_status_display|default:booking.status }}
+        </span>
+        <span style="font-size:.78rem;color:var(--text-ghost);">
+          Booked on {{ booking.created_at|date:"d F Y" }}
+        </span>
+      </div>
+      <div style="display:flex;gap:.75rem;">
+        {% if booking.can_cancel %}
+          <a href="{% url 'cancel_booking' booking.pk %}"
+             class="btn btn--sm"
+             style="border:1px solid rgba(192,57,43,.4);color:#c0392b;"
+             data-confirm="Are you sure you want to cancel this booking? This action cannot be undone.">
+            Cancel Booking
+          </a>
+        {% endif %}
+        <a href="{% url 'my_bookings' %}" class="btn btn--outline-gold btn--sm">&larr; All Bookings</a>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:2rem;align-items:start;">
+
+      <!-- LEFT -->
+      <div>
+        <!-- ROOM CARD -->
+        <div class="booking-card" style="margin-bottom:1.5rem;" data-reveal>
+          <div class="booking-card__header">
+            <span class="eyebrow">Your Room</span>
+            <h2 style="font-size:1.8rem;">{{ booking.room.name }}</h2>
+          </div>
+          {% if booking.room.image %}
+            <img src="{{ booking.room.image.url }}" alt="{{ booking.room.name }}"
+                 style="width:100%;aspect-ratio:16/7;object-fit:cover;display:block;margin-bottom:1.75rem;">
+          {% endif %}
+          <p style="font-size:.9rem;color:var(--text-muted);line-height:1.85;margin-bottom:1.5rem;">
+            {{ booking.room.description }}
+          </p>
+          <div style="display:flex;gap:2rem;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:.25rem;">Type</div>
+              <div style="font-size:.92rem;">{{ booking.room.room_type }}</div>
+            </div>
+            <div>
+              <div style="font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:.25rem;">Guests</div>
+              <div style="font-size:.92rem;">{{ booking.guests }}</div>
+            </div>
+            {% if booking.room.size_sqft %}
+            <div>
+              <div style="font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:.25rem;">Size</div>
+              <div style="font-size:.92rem;">{{ booking.room.size_sqft }} sq ft</div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- SPECIAL REQUESTS -->
+        {% if booking.special_requests %}
+          <div class="booking-card" data-reveal>
+            <div class="booking-card__header" style="margin-bottom:1rem;padding-bottom:.75rem;">
+              <span class="eyebrow">Your Requests</span>
+            </div>
+            <p style="font-size:.9rem;color:var(--text-muted);line-height:1.85;font-style:italic;">
+              "{{ booking.special_requests }}"
+            </p>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- RIGHT SUMMARY -->
+      <div>
+        <div class="summary-card" data-reveal style="position:sticky;top:6rem;">
+          <span class="eyebrow" style="color:var(--gold);">Stay Summary</span>
+          <h3 style="color:var(--ivory);font-size:1.2rem;margin-bottom:1.25rem;">Booking Details</h3>
+
+          <div class="summary-row">
+            <span class="summary-row__label">Reference</span>
+            <span style="font-family:'Cormorant Garamond',serif;">{{ booking.reference|upper }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-row__label">Check-in</span>
+            <span>{{ booking.checkin|date:"d M Y" }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-row__label">Check-out</span>
+            <span>{{ booking.checkout|date:"d M Y" }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-row__label">Nights</span>
+            <span>{{ booking.nights }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-row__label">Rate/Night</span>
+            <span>&#x20B9;{{ booking.room.price|floatformat:0 }}</span>
+          </div>
+
+          {% if booking.breakfast %}
+            <div class="summary-row">
+              <span class="summary-row__label">Breakfast</span>
+              <span>Included</span>
+            </div>
+          {% endif %}
+
+          {% if booking.airport_transfer %}
+            <div class="summary-row">
+              <span class="summary-row__label">Airport Transfer</span>
+              <span>Included</span>
+            </div>
+          {% endif %}
+
+          <div class="summary-total">
+            <span class="summary-total__label">Total</span>
+            <span class="summary-total__price">&#x20B9;{{ booking.total_price|floatformat:0 }}</span>
+          </div>
+
+          <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid rgba(201,168,76,.15);">
+            <div style="font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:.75rem;">
+              Check-in Instructions
+            </div>
+            <p style="font-size:.8rem;color:rgba(245,240,232,.55);line-height:1.75;">
+              Check-in from 3:00 PM. Please present this reference at the front desk.
+              Early check-in subject to availability&mdash;contact concierge.
+            </p>
+          </div>
+        </div>
+
+        <!-- CONTACT BLOCK -->
+        <div style="background:var(--ivory-warm);padding:1.5rem;margin-top:1rem;" data-reveal>
+          <div style="font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:.75rem;">
+            Need Help?
+          </div>
+          <p style="font-size:.83rem;color:var(--text-muted);line-height:1.7;margin-bottom:1rem;">
+            Our concierge team is ready to assist with any requests
+            before and during your stay.
+          </p>
+          <a href="{% url 'contact' %}" class="btn btn--dark btn--sm btn--full">
+            Contact Concierge
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}
